@@ -1,0 +1,17 @@
+==============================================================================
+GpSimd rsqrt: device vs both simulators; activation sin(pi) in nki.simulate
+versions: {"python": "3.12.3", "numpy": "2.5.5", "nki": "0.8.0+44686950052.g5b291982", "neuronx-cc": "2.29.16866.0+afdc7c06", "nrtpy": "2.36.8+bc66b3e0", "libnrt": "libnrt.so.2.36.8.0"}
+==============================================================================
+65536 inputs, 2^-20 .. 2^20
+device                      : correctly rounded  86.52 %, equal to np.reciprocal(np.sqrt(x))  70.46 %, max 1 ULP
+nki.simulate                : correctly rounded  72.85 %, equal to np.reciprocal(np.sqrt(x)) 100.00 %, max 1 ULP
+compiled-program simulation : correctly rounded  72.85 %, equal to np.reciprocal(np.sqrt(x)) 100.00 %, max 1 ULP
+x = 2, 3, 5, 8 -> device [0.7071067690849304, 0.5773502588272095, 0.4472135901451111, 0.3535533845424652]
+                  sim    [0.7071067690849304, 0.5773502588272095, 0.4472135901451111, 0.3535533845424652]
+
+sin(float32(pi)): exact -8.742278e-08, device -8.742275e-08, nki.simulate np.float32(0.0)
+
+VERDICT: REPRODUCED -- both simulators differ from the device on 19361/65536 GpSimd rsqrt results
+2026-Dec-17 07:35:23.011388     8:8     ERROR   ENC:ncclFiniPlugin                          NCCL init error: Error opening libnccom.so, cannot use collective operations! Please set LD_LIBRARY_PATH to library location. Error: libnccom.so: cannot open shared object file: No such file or directory
+Please make sure to install correct version of aws-neuronx-collectives; for detailed installation instructions visit Neuron documentation
+
